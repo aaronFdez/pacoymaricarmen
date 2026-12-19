@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Descubre y ojea los libros para colorear de Paco y Mari Carmen.">
+  <meta name="theme-color" content="#fbf8f3">
+  <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
+  <title>Libros — Paco y Mari Carmen</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .book-viewer-wrapper {
+      max-width: 900px;
+      margin: 2rem auto 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border, #EADFE3);
+      background: #fff;
+      box-shadow: 0 14px 35px rgba(31, 41, 55, 0.12);
+    }
+    .book-viewer-frame {
+      width: 100%;
+      height: 760px;
+      border: 0;
+      display: block;
+    }
+    .book-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="index.html" aria-label="Paco y Mari Carmen, inicio">
+        <img
+          src="assets/img/index/logo.png"
+          alt="Paco y Mari Carmen - Los reyes de la casa"
+          class="brand-logo"
+        >
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="index.html#inicio">Inicio</a>
+        <a href="index.html#imagenes">Fotos</a>
+        <a href="index.html#videos">Vídeos</a>
+        <a href="index.html#especial">Nuestro mundo</a>
+        <a class="active" href="libros.html">Libros</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="books-section" id="libros">
+      <div class="books-content">
+        <span class="eyebrow">Edición para colorear</span>
+        <h1>Paco y Mari Carmen — Vista previa y compra</h1>
+        <p>
+          Ojea el interior del libro página a página con sonido real y consíguelo en Amazon.
+        </p>
+
+        <div class="book-actions">
+          <a class="btn btn-primary" href="https://www.amazon.es/" target="_blank" rel="noopener noreferrer">
+            Comprar en Amazon
+          </a>
+          <a class="btn btn-secondary" href="visor-libro/visor-libro.html" target="_blank" rel="noopener noreferrer">
+            Abrir visor en pantalla completa
+          </a>
+        </div>
+      </div>
+
+      <div class="book-viewer-wrapper">
+        <iframe
+          class="book-viewer-frame"
+          src="visor-libro/visor-libro.html"
+          title="Visor del libro Paco y Mari Carmen"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="index.html">Paco y Mari Carmen</a>
+    <p>Un pequeño mundo lleno de grandes momentos.</p>
+    <span>© <span id="current-year">2026</span> pacoymaricarmen.com</span>
+  </footer>
+
+  <script>
+    document.getElementById('current-year').textContent =
+      new Date().getFullYear();
+  </script>
+</body>
+</html>

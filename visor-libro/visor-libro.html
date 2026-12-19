@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Visor del libro — Paco y Mari Carmen</title>
+  <style>
+    :root {
+      --bg: #f6efe2;
+      --paper: #fffdf9;
+      --accent: #d9912b;
+      --accent-dark: #b8761c;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 22px 55px rgba(31, 41, 55, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #fff8eb, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      gap: 1.1rem;
+    }
+
+    .topbar {
+      text-align: center;
+      max-width: 720px;
+    }
+    .topbar h1 {
+      font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+      margin-bottom: 0.25rem;
+    }
+    .section-label {
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Escenario del libro */
+    .stage {
+      perspective: 1800px;
+      width: min(92vw, 430px);
+      aspect-ratio: 8.5 / 11;
+      position: relative;
+    }
+
+    .book {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      border-radius: 6px 14px 14px 6px;
+      box-shadow: var(--shadow);
+      background: var(--paper);
+    }
+
+    .book::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.18), rgba(0,0,0,0.03), transparent);
+      border-radius: 6px 0 0 6px;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      border-radius: 6px 14px 14px 6px;
+      overflow: hidden;
+      transform-origin: left center;
+      transform: rotateY(0deg);
+      transition: transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.45s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #eadcc2;
+    }
+
+    .page.flipped {
+      transform: rotateY(-120deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+      display: block;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      transition: transform 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid #e5d5b7;
+    }
+
+    .counter {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .tip {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Paco y Mari Carmen — Vista previa del libro</h1>
+    <div class="section-label" id="sectionLabel">Portada</div>
+  </div>
+
+  <div class="stage">
+    <div class="book" id="book"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-secondary" id="prevBtn">← Anterior</button>
+    <span class="counter" id="counter">1 / 25</span>
+    <button class="btn-primary" id="nextBtn">Siguiente →</button>
+    <button class="btn-secondary" id="autoBtn">▶ Reproducir solo</button>
+    <button class="btn-secondary" id="restartBtn">↺ Inicio</button>
+  </div>
+
+  <p class="tip">Usa las flechas ← y → o pulsa «Reproducir solo» mientras grabas en Ubuntu (Ctrl + Alt + Shift + R).</p>
+
+  <script>
+    const pages = [
+      { label: 'Portada', src: 'assets/portada.jpeg' },
+
+      // Sevilla (1–10)
+      { label: 'Sevilla · 1. Plaza de España', src: 'assets/img/sevilla/01_plaza_espana.jpeg' },
+      { label: 'Sevilla · 2. Parque de María Luisa', src: 'assets/img/sevilla/02_parque_maria_luisa.jpeg' },
+      { label: 'Sevilla · 3. Real Alcázar', src: 'assets/img/sevilla/03_real_alcazar.jpeg' },
+      { label: 'Sevilla · 4. Barrio de Santa Cruz', src: 'assets/img/sevilla/04_barrio_santa_cruz.jpeg' },
+      { label: 'Sevilla · 5. Las Setas', src: 'assets/img/sevilla/05_setas.jpeg' },
+      { label: 'Sevilla · 6. La Giralda', src: 'assets/img/sevilla/06_giralda.jpeg' },
+      { label: 'Sevilla · 7. Torre del Oro', src: 'assets/img/sevilla/07_torre_del_oro.jpeg' },
+      { label: 'Sevilla · 8. Puente de Triana', src: 'assets/img/sevilla/08_puente_triana.jpeg' },
+      { label: 'Sevilla · 9. Torre Sevilla', src: 'assets/img/sevilla/09_torre_sevilla.jpeg' },
+      { label: 'Sevilla · 10. Huevo de Colón', src: 'assets/img/sevilla/10_huevo_de_colon.jpeg' },
+
+      // Madrid (1–10)
+      { label: 'Madrid · 1. Puerta del Sol', src: 'assets/img/madrid/01_puerta_del_sol.jpeg' },
+      { label: 'Madrid · 2. Plaza Mayor', src: 'assets/img/madrid/02_plaza_mayor.jpeg' },
+      { label: 'Madrid · 3. Puerta de Alcalá', src: 'assets/img/madrid/03_puerta_de_alcala.jpeg' },
+      { label: 'Madrid · 4. Fuente de Cibeles', src: 'assets/img/madrid/04_fuente_cibeles.jpeg' },
+      { label: 'Madrid · 5. Gran Vía', src: 'assets/img/madrid/05_gran_via.jpeg' },
+      { label: 'Madrid · 6. Palacio Real', src: 'assets/img/madrid/06_palacio_real.jpeg' },
+      { label: 'Madrid · 7. Parque de El Retiro', src: 'assets/img/madrid/07_parque_el_retiro.jpeg' },
+      { label: 'Madrid · 8. Templo de Debod', src: 'assets/img/madrid/08_templo_de_debod.jpeg' },
+      { label: 'Madrid · 9. Parque Europa', src: 'assets/img/madrid/09_parque_europa.jpeg' },
+      { label: 'Madrid · 10. Casa de Papá Noel', src: 'assets/img/madrid/10_casa_papa_noel.jpeg' },
+
+      // Juegos
+      { label: 'Juegos · Laberinto', src: 'assets/img/juegos/01_laberinto.jpeg' },
+      { label: 'Juegos · Completa y colorea', src: 'assets/img/juegos/02_completa_y_colorea.jpeg' },
+      { label: 'Juegos · Completa y colorea', src: 'assets/img/juegos/04_encuentra.jpeg' },
+      { label: 'Juegos · Solución del laberinto', src: 'assets/img/juegos/05_laberinto_solucion.jpeg' },
+      { label: 'Juegos · Completa y colorea', src: 'assets/img/juegos/06_encuentra_solucion.jpeg' },
+
+      // Contraportada
+      { label: 'Contraportada', src: 'assets/contraportada.jpeg' }
+    ];
+
+    const book = document.getElementById('book');
+    const sectionLabel = document.getElementById('sectionLabel');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const counter = document.getElementById('counter');
+
+    let current = 0;
+    let autoTimer = null;
+    const flipSound = new Audio('assets/img/audio/pasar-pagina.mp3');
+    flipSound.preload = 'auto';
+
+    function playPageFlip() {
+      flipSound.currentTime = 0;
+      flipSound.play().catch(() => {});
+    }
+
+    function buildBook() {
+      book.innerHTML = '';
+      pages.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'page';
+        div.style.zIndex = pages.length - i;
+        const img = document.createElement('img');
+        img.src = p.src;
+        img.alt = p.label;
+        div.appendChild(img);
+        book.appendChild(div);
+      });
+      updateUI();
+    }
+
+    function updateUI() {
+      const total = pages.length;
+      counter.textContent = `${current + 1} / ${total}`;
+      sectionLabel.textContent = pages[current].label;
+      prevBtn.disabled = current <= 0;
+      nextBtn.disabled = current >= total - 1;
+    }
+
+    function nextPage() {
+      if (current < pages.length - 1) {
+        book.children[current].classList.add('flipped');
+        current++;
+        playPageFlip();
+        updateUI();
+      } else {
+        stopAuto();
+      }
+    }
+
+    function prevPage() {
+      if (current > 0) {
+        current--;
+        book.children[current].classList.remove('flipped');
+        playPageFlip();
+        updateUI();
+      }
+    }
+
+    function restart() {
+      stopAuto();
+      current = 0;
+      Array.from(book.children).forEach(el => el.classList.remove('flipped'));
+      updateUI();
+    }
+
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        autoBtn.textContent = '▶ Reproducir solo';
+      }
+    }
+
+    function toggleAuto() {
+      if (autoTimer) {
+        stopAuto();
+        return;
+      }
+      if (current >= pages.length - 1) restart();
+      autoBtn.textContent = '⏸ Pausar';
+      autoTimer = setInterval(nextPage, 2000);
+    }
+
+    nextBtn.addEventListener('click', () => { stopAuto(); nextPage(); });
+    prevBtn.addEventListener('click', () => { stopAuto(); prevPage(); });
+    restartBtn.addEventListener('click', restart);
+    autoBtn.addEventListener('click', toggleAuto);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { stopAuto(); nextPage(); }
+      if (e.key === 'ArrowLeft') { stopAuto(); prevPage(); }
+    });
+
+    buildBook();
+  </script>
+</body>
+</html>
