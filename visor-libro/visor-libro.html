@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,7 +17,12 @@
       --shadow: 0 22px 55px rgba(31, 41, 55, 0.22);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: radial-gradient(circle at top, #fff8eb, var(--bg));
@@ -34,10 +40,12 @@
       text-align: center;
       max-width: 720px;
     }
+
     .topbar h1 {
       font-size: clamp(1.25rem, 2.8vw, 1.85rem);
       margin-bottom: 0.25rem;
     }
+
     .section-label {
       color: var(--accent-dark);
       font-weight: 700;
@@ -68,7 +76,7 @@
       top: 0;
       bottom: 0;
       width: 14px;
-      background: linear-gradient(90deg, rgba(0,0,0,0.18), rgba(0,0,0,0.03), transparent);
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.03), transparent);
       border-radius: 6px 0 0 6px;
       z-index: 999;
       pointer-events: none;
@@ -125,11 +133,25 @@
       align-items: center;
       gap: 0.4rem;
     }
-    button:hover:not(:disabled) { transform: translateY(-1px); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
     .btn-secondary {
       background: #fff;
       color: var(--text);
@@ -149,8 +171,46 @@
       color: var(--muted);
       text-align: center;
     }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    @media (max-width: 560px) {
+      .controls {
+        flex-wrap: nowrap;
+        gap: 0.45rem;
+      }
+
+      .controls button {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        justify-content: center;
+      }
+
+      .controls .btn-label {
+        display: none;
+      }
+
+      .counter {
+        min-width: auto;
+        padding: 0 0.2rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+    }
   </style>
 </head>
+
 <body>
 
   <div class="topbar">
@@ -163,11 +223,37 @@
   </div>
 
   <div class="controls">
-    <button class="btn-secondary" id="prevBtn">← Anterior</button>
+    <button class="btn-secondary" id="prevBtn" aria-label="Anterior">
+      <span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg></span>
+      <span class="btn-label">Anterior</span>
+    </button>
     <span class="counter" id="counter">1 / 25</span>
-    <button class="btn-primary" id="nextBtn">Siguiente →</button>
-    <button class="btn-secondary" id="autoBtn">▶ Reproducir solo</button>
-    <button class="btn-secondary" id="restartBtn">↺ Inicio</button>
+    <button class="btn-primary" id="nextBtn" aria-label="Siguiente">
+      <span class="btn-label">Siguiente</span>
+      <span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14" />
+          <path d="M12 5l7 7-7 7" />
+        </svg></span>
+    </button>
+    <button class="btn-secondary" id="autoBtn" aria-label="Reproducir solo">
+      <span class="btn-icon"><svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 4l15 8-15 8z" />
+        </svg></span>
+      <span class="btn-label">Reproducir solo</span>
+    </button>
+    <button class="btn-secondary" id="restartBtn" aria-label="Inicio">
+      <span class="btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg></span>
+      <span class="btn-label">Inicio</span>
+    </button>
   </div>
 
   <p class="tip">Usa las flechas ← y → o pulsa «Reproducir solo» mientras grabas en Ubuntu (Ctrl + Alt + Shift + R).</p>
@@ -226,7 +312,7 @@
 
     function playPageFlip() {
       flipSound.currentTime = 0;
-      flipSound.play().catch(() => {});
+      flipSound.play().catch(() => { });
     }
 
     function buildBook() {
@@ -279,11 +365,20 @@
       updateUI();
     }
 
+    const iconPlay = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"/></svg>';
+    const iconPause = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+
+    function setAutoButtonState(playing) {
+      autoBtn.querySelector('.btn-icon').innerHTML = playing ? iconPause : iconPlay;
+      autoBtn.querySelector('.btn-label').textContent = playing ? 'Pausar' : 'Reproducir solo';
+      autoBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproducir solo');
+    }
+
     function stopAuto() {
       if (autoTimer) {
         clearInterval(autoTimer);
         autoTimer = null;
-        autoBtn.textContent = '▶ Reproducir solo';
+        setAutoButtonState(false);
       }
     }
 
@@ -292,9 +387,13 @@
         stopAuto();
         return;
       }
-      if (current >= pages.length - 1) restart();
-      autoBtn.textContent = '⏸ Pausar';
-      autoTimer = setInterval(nextPage, 2000);
+      if (current >= pages.length - 1) {
+        restart();
+      } else {
+        nextPage();
+      }
+      setAutoButtonState(true);
+      autoTimer = setInterval(nextPage, 3500);
     }
 
     nextBtn.addEventListener('click', () => { stopAuto(); nextPage(); });
@@ -310,4 +409,5 @@
     buildBook();
   </script>
 </body>
+
 </html>
