@@ -6,32 +6,9 @@
   <meta name="description" content="Descubre y ojea los libros para colorear de Paco y Mari Carmen.">
   <meta name="theme-color" content="#fbf8f3">
   <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
-  <title>Libros — Paco y Mari Carmen</title>
   <link rel="stylesheet" href="assets/css/styles.css">
-  <style>
-    .book-viewer-wrapper {
-      max-width: 900px;
-      margin: 2rem auto 0;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border, #EADFE3);
-      background: #fff;
-      box-shadow: 0 14px 35px rgba(31, 41, 55, 0.12);
-    }
-    .book-viewer-frame {
-      width: 100%;
-      height: 760px;
-      border: 0;
-      display: block;
-    }
-    .book-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      justify-content: center;
-      margin-top: 1.25rem;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/libros.css">
+  <title>Libros — Paco y Mari Carmen</title>
 </head>
 <body>
   <header class="site-header">
@@ -68,34 +45,103 @@
   </header>
 
   <main>
-    <section class="books-section" id="libros">
-      <div class="books-content">
+    <section class="book-detail" id="libros">
+      <button
+        class="book-cover-trigger"
+        type="button"
+        data-open-viewer
+        aria-label="Abrir vista previa del libro Paco y Mari Carmen"
+      >
+        <img
+          src="visor-libro/assets/portada.jpeg"
+          alt="Portada del libro para colorear Paco y Mari Carmen"
+        >
+        <span class="book-cover-badge">Pulsa para ojear</span>
+      </button>
+
+      <div class="book-info">
         <span class="eyebrow">Edición para colorear</span>
-        <h1>Paco y Mari Carmen — Vista previa y compra</h1>
+        <h1>Paco y Mari Carmen</h1>
         <p>
-          Ojea el interior del libro página a página con sonido real y consíguelo en Amazon.
+          Acompaña a Paco y Mari Carmen en sus aventuras por Sevilla y Madrid con láminas para colorear y juegos. Pulsa en la portada para ojear el interior página a página.
         </p>
 
         <div class="book-actions">
           <a class="btn btn-primary" href="https://www.amazon.es/" target="_blank" rel="noopener noreferrer">
             Comprar en Amazon
           </a>
-          <a class="btn btn-secondary" href="visor-libro/visor-libro.html" target="_blank" rel="noopener noreferrer">
-            Abrir visor en pantalla completa
-          </a>
+          <button class="btn btn-secondary" type="button" data-open-viewer>
+            Ojear el libro
+          </button>
         </div>
-      </div>
-
-      <div class="book-viewer-wrapper">
-        <iframe
-          class="book-viewer-frame"
-          src="visor-libro/visor-libro.html"
-          title="Visor del libro Paco y Mari Carmen"
-          loading="lazy"
-        ></iframe>
       </div>
     </section>
   </main>
+
+  <dialog class="book-modal" id="book-viewer-modal" aria-labelledby="viewer-title">
+    <div class="book-modal-box">
+      <div class="book-modal-header">
+        <div class="book-modal-heading">
+          <h2 class="book-modal-title" id="viewer-title"></h2>
+          <div class="book-modal-section" id="viewer-section-label"></div>
+        </div>
+        <button class="book-modal-close" id="viewer-close" type="button" aria-label="Cerrar visor">&times;</button>
+      </div>
+
+      <div class="book-stage">
+        <div class="book-viewer-book" id="viewer-book"></div>
+      </div>
+
+      <div class="book-controls">
+        <button class="btn btn-secondary book-ctrl-btn" id="viewer-prev" type="button" aria-label="Anterior">
+          <span class="book-ctrl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="M12 19l-7-7 7-7" />
+            </svg>
+          </span>
+          <span class="book-ctrl-label">Anterior</span>
+        </button>
+
+        <span class="book-counter" id="viewer-counter">1 / 27</span>
+
+        <button class="btn btn-primary book-ctrl-btn" id="viewer-next" type="button" aria-label="Siguiente">
+          <span class="book-ctrl-label">Siguiente</span>
+          <span class="book-ctrl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5l7 7-7 7" />
+            </svg>
+          </span>
+        </button>
+
+        <button class="btn btn-secondary book-ctrl-btn" id="viewer-auto" type="button" aria-label="Reproducir solo">
+          <span class="book-ctrl-icon" data-icon="play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 4l15 8-15 8z" />
+            </svg>
+          </span>
+          <span class="book-ctrl-icon" data-icon="pause" aria-hidden="true" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </span>
+          <span class="book-ctrl-label">Reproducir solo</span>
+        </button>
+
+        <button class="btn btn-secondary book-ctrl-btn" id="viewer-restart" type="button" aria-label="Inicio">
+          <span class="book-ctrl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </span>
+          <span class="book-ctrl-label">Inicio</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <a class="footer-brand" href="index.html">Paco y Mari Carmen</a>
@@ -104,5 +150,6 @@
   </footer>
 
   <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/libros.js"></script>
 </body>
 </html>
